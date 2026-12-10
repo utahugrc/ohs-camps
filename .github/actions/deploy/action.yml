@@ -10,10 +10,6 @@ inputs:
   service_account_email:
     description: "The service account email"
     required: true
-  pause_schedule_job:
-    description: "Pause the scheduler job"
-    required: false
-    default: "no"
   github_token:
     description: "The GitHub token"
     required: true

@@ -4,39 +4,30 @@ on:
     types: [published]
 
 jobs:
-  deploy-dev:
-    name: Deploy to dev
+  deploy-prod:
+    name: Deploy to Cloud Run (prod)
     runs-on: ubuntu-latest
     environment:
-      name: dev
-      url: https://ohs-camps.dev.utah.gov
-    if: github.event.release.prerelease == true
+      name: prod
+
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - name: ⬇️ Set up code
         uses: actions/checkout@v7.0.1
-
-      - name: 🏃 Deploy Cloud Run
-        uses: agrc/cloud-run-docker-deploy-composite-action@v2
         with:
-          docker-context: ./cloudrun
-          docker-file: ./cloudrun/Dockerfile
-          identity-provider: ${{ secrets.IDENTITY_PROVIDER }}
-          service-account-email: ${{ secrets.SERVICE_ACCOUNT_EMAIL }}
-          project-id: ${{ secrets.PROJECT_ID }}
-          service: download
-          region: ${{ env.REGION }}
-          flags: |
-            --service-account=cloud-run-sa@${{ secrets.PROJECT_ID }}.iam.gserviceaccount.com
-            --max-instances=10
-            --min-instances=0
-            --allow-unauthenticated
-            --memory=${{ env.MEMORY }}
-            --timeout=${{ env.TIMEOUT }}
-            --concurrency=1
-          env-vars: |
-            BUCKET=${{ secrets.PROJECT_ID }}-downloads
-            CLOUD_RUN_PROJECT=${{ secrets.PROJECT_ID }}
+          show-progress: false
+
+      - name: 🚀 Deploy
+        uses: ./.github/actions/deploy
+        timeout-minutes: 15
+        with:
+          project_id: ${{ secrets.PROJECT_ID }}
+          identity_provider: ${{ secrets.IDENTITY_PROVIDER }}
+          service_account_email: ${{ secrets.SERVICE_ACCOUNT_EMAIL }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
   notify:
     name: Notifications
@@ -52,47 +43,3 @@ jobs:
         uses: agrc/release-issue-notifications-action@v1
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-
-  deploy-prod:
-    name: Deploy to production
-    runs-on: ubuntu-latest
-    environment:
-      name: prod
-      url: https://ohs-camps.utah.gov
-    if: github.event.release.prerelease == false
-
-    steps:
-      - name: ⬇️ Set up code
-        uses: actions/checkout@v7.0.1
-
-      - name: 🏃 Deploy Cloud Run
-        uses: agrc/cloud-run-docker-deploy-composite-action@v2
-        with:
-          docker-context: ./cloudrun
-          docker-file: ./cloudrun/Dockerfile
-          identity-provider: ${{ secrets.IDENTITY_PROVIDER }}
-          service-account-email: ${{ secrets.SERVICE_ACCOUNT_EMAIL }}
-          project-id: ${{ secrets.PROJECT_ID }}
-          service: download
-          region: ${{ env.REGION }}
-          flags: |
-            --service-account=cloud-run-sa@${{ secrets.PROJECT_ID }}.iam.gserviceaccount.com
-            --max-instances=30
-            --min-instances=0
-            --allow-unauthenticated
-            --memory=${{ env.MEMORY }}
-            --timeout=${{ env.TIMEOUT }}
-            --concurrency=1
-          env-vars: |
-            BUCKET=${{ secrets.PROJECT_ID }}-downloads
-            CLOUD_RUN_PROJECT=${{ secrets.PROJECT_ID }}
-
-      - name: 🧰 Deploy Cloud Run Job
-        uses: ./.github/actions/deploy-download-worker
-        with:
-          project-id: ${{ secrets.PROJECT_ID }}
-          service-account: cloud-run-sa@${{ secrets.PROJECT_ID }}.iam.gserviceaccount.com
-          bucket: ${{ secrets.PROJECT_ID }}-downloads
-          region: ${{ env.REGION }}
-          memory: ${{ env.MEMORY }}
-          timeout: ${{ env.TIMEOUT }}

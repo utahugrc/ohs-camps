@@ -124,7 +124,7 @@ def process():
         module_logger = logging.getLogger(config.SKID_NAME)
 
         #: Get our GIS object via the ArcGIS API for Python
-        gis = arcgis.gis.GIS(config.AGOL_ORG, secrets.AGOL_USER, secrets.AGOL_PASSWORD)
+        gis = arcgis.gis.GIS(config.AGOL_ORG, secrets.AGOL_USERNAME, secrets.AGOL_PASSWORD)
 
         #########################################################################
         #: Use the various palletjack classes and other code to do your work here
