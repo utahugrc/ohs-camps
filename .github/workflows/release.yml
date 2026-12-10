@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: prod
-      url: https://enviro.deq.utah.gov
+      url: https://ohs-camps.utah.gov
     if: github.event.release.prerelease == false
 
     steps:

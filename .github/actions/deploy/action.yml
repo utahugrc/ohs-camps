@@ -74,7 +74,9 @@ runs:
         region: us-central1
         image: us-central1-docker.pkg.dev/${{ inputs.project_id }}/images/job:latest
         job: default
-        secrets: /secrets/app/secrets.json=skid-secrets:latest
+        secrets: |
+          AGOL_USERNAME=AGOL_USERNAME:latest
+          AGOL_PASSWORD=AGOL_PASSWORD:latest
         secrets_update_strategy: overwrite
         timeout: 3h
         flags: |
